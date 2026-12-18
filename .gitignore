@@ -334,3 +334,6 @@ gradle-app.setting
 # -----
 *.hprof
 build-cache
+
+# Configuraciones de ejecucion de IntelliJ (llevan las variables de entorno locales)
+.run/

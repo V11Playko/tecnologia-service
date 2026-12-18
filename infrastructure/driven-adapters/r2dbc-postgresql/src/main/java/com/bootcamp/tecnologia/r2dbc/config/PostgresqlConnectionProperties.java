@@ -1,0 +1,11 @@
+package com.bootcamp.tecnologia.r2dbc.config;
+
+import org.springframework.boot.context.properties.ConfigurationProperties;
+
+@ConfigurationProperties(prefix = "adapters.r2dbc")
+public record PostgresqlConnectionProperties(
+        String url,
+        String schema,
+        String username,
+        String password) {
+}

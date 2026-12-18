@@ -1,0 +1,44 @@
+package com.bootcamp.tecnologia.r2dbc.config;
+
+import io.r2dbc.pool.ConnectionPool;
+import io.r2dbc.pool.ConnectionPoolConfiguration;
+import io.r2dbc.postgresql.PostgresqlConnectionFactoryProvider;
+import io.r2dbc.spi.ConnectionFactories;
+import io.r2dbc.spi.ConnectionFactory;
+import io.r2dbc.spi.ConnectionFactoryOptions;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import java.time.Duration;
+
+@Configuration
+@EnableConfigurationProperties(PostgresqlConnectionProperties.class)
+public class PostgreSQLConnectionPool {
+    /* Change these values for your project */
+    public static final int INITIAL_SIZE = 12;
+    public static final int MAX_SIZE = 15;
+    public static final int MAX_IDLE_TIME = 30;
+
+	@Bean
+	public ConnectionPool getConnectionConfig(PostgresqlConnectionProperties properties) {
+        ConnectionFactoryOptions options = ConnectionFactoryOptions.parse(properties.url())
+                .mutate()
+                .option(ConnectionFactoryOptions.USER, properties.username())
+                .option(ConnectionFactoryOptions.PASSWORD, properties.password())
+                .option(PostgresqlConnectionFactoryProvider.SCHEMA, properties.schema())
+                .build();
+        ConnectionFactory connectionFactory = ConnectionFactories.get(options);
+
+        ConnectionPoolConfiguration poolConfiguration = ConnectionPoolConfiguration.builder()
+                .connectionFactory(connectionFactory)
+                .name("api-postgres-connection-pool")
+                .initialSize(INITIAL_SIZE)
+                .maxSize(MAX_SIZE)
+                .maxIdleTime(Duration.ofMinutes(MAX_IDLE_TIME))
+                .validationQuery("SELECT 1")
+                .build();
+
+		return new ConnectionPool(poolConfiguration);
+	}
+}
