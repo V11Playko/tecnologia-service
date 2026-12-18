@@ -2,7 +2,7 @@ package com.bootcamp.tecnologia.api.config;
 
 import com.bootcamp.tecnologia.api.handler.TecnologiaHandler;
 import com.bootcamp.tecnologia.api.mapper.ITecnologiaRequestMapper;
-import com.bootcamp.tecnologia.api.router.RouterRest;
+import com.bootcamp.tecnologia.api.router.TecnologiaRouterRest;
 import com.bootcamp.tecnologia.usecase.tecnologia.TecnologiaUseCase;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -12,7 +12,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
-@ContextConfiguration(classes = {RouterRest.class, TecnologiaHandler.class})
+@ContextConfiguration(classes = {TecnologiaRouterRest.class, TecnologiaHandler.class})
 @WebFluxTest
 @Import({CorsConfig.class, SecurityHeadersConfig.class})
 class ConfigTest {
