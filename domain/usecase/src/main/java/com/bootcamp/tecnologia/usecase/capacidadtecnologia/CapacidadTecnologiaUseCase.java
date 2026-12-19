@@ -17,7 +17,6 @@ public class CapacidadTecnologiaUseCase {
 
     private final CapacidadTecnologiaRepository capacidadTecnologiaRepository;
 
-    // HU02: guarda los vinculos de una capacidad con sus tecnologias
     public Mono<Void> asociar(Long idCapacidad, List<Long> idsTecnologias) {
         if (idsTecnologias == null || idsTecnologias.isEmpty()) {
             return Mono.error(new TecnologiasRequeridasException());
@@ -31,7 +30,6 @@ public class CapacidadTecnologiaUseCase {
         return capacidadTecnologiaRepository.saveAll(vinculos);
     }
 
-    // HU03: tecnologias de las capacidades pedidas
     public Flux<TecnologiasDeCapacidad> consultarPorCapacidades(List<Long> idsCapacidad) {
         if (idsCapacidad == null || idsCapacidad.isEmpty()) {
             return Flux.empty();
@@ -39,7 +37,6 @@ public class CapacidadTecnologiaUseCase {
         return capacidadTecnologiaRepository.findTecnologiasByCapacidades(idsCapacidad);
     }
 
-    // HU03: pagina de capacidades ordenada por cantidad de tecnologias
     public Flux<TecnologiasDeCapacidad> consultarOrdenadasPorCantidad(Direccion direccion, int page, int size) {
         if (page < 0 || size < 1) {
             return Flux.error(new PaginaInvalidaException());

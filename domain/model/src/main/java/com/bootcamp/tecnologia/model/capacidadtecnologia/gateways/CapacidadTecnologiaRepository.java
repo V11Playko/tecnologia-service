@@ -9,12 +9,9 @@ import reactor.core.publisher.Mono;
 import java.util.List;
 
 public interface CapacidadTecnologiaRepository {
-    // Guarda todos los vinculos o ninguno
     Mono<Void> saveAll(List<CapacidadTecnologia> vinculos);
 
-    // Tecnologias (id y nombre) de cada capacidad pedida
     Flux<TecnologiasDeCapacidad> findTecnologiasByCapacidades(List<Long> idsCapacidad);
 
-    // Una pagina de capacidades ordenada por cantidad de tecnologias, con sus tecnologias
     Flux<TecnologiasDeCapacidad> findPaginaOrdenadaPorCantidad(Direccion direccion, int page, int size);
 }

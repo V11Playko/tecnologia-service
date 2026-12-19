@@ -32,7 +32,6 @@ public class CapacidadTecnologiaRepositoryAdapter extends ReactiveAdapterOperati
         this.transactionalOperator = transactionalOperator;
     }
 
-    // En una transaccion: si falla un vinculo no queda ninguno guardado
     @Override
     public Mono<Void> saveAll(List<CapacidadTecnologia> vinculos) {
         return transactionalOperator.transactional(saveAllEntities(Flux.fromIterable(vinculos)).then());
@@ -57,7 +56,6 @@ public class CapacidadTecnologiaRepositoryAdapter extends ReactiveAdapterOperati
                         : findTecnologiasByCapacidades(orden));
     }
 
-    // Agrupa las filas por capacidad respetando el orden en que se pidieron las capacidades
     private List<TecnologiasDeCapacidad> agrupar(List<TecnologiaDeCapacidadRow> filas, List<Long> orden) {
         Map<Long, List<Tecnologia>> porCapacidad = new LinkedHashMap<>();
         orden.forEach(id -> porCapacidad.put(id, new ArrayList<>()));

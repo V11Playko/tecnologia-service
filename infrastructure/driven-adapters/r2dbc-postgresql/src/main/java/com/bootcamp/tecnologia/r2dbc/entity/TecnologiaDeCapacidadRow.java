@@ -4,7 +4,6 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-// Fila del join entre capacidad_tecnologias y tecnologias
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

@@ -11,6 +11,5 @@ public interface TecnologiaRepository {
 
     Mono<Boolean> existsByNombre(String nombre);
 
-    // Devuelve solo los ids que existen
     Flux<Long> findIdsExistentes(List<Long> ids);
 }

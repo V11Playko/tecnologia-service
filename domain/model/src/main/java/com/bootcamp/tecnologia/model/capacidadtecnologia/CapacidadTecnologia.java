@@ -6,7 +6,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-// Vinculo entre una capacidad (otro servicio) y una tecnologia
 @Getter
 @Setter
 @NoArgsConstructor
