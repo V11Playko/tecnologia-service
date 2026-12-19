@@ -3,8 +3,10 @@ package com.bootcamp.tecnologia.api.exceptionhandler;
 import com.bootcamp.tecnologia.api.dto.response.ErrorResponseDto;
 import com.bootcamp.tecnologia.model.exception.DescripcionMuyLargaException;
 import com.bootcamp.tecnologia.model.exception.DescripcionObligatoriaException;
+import com.bootcamp.tecnologia.model.exception.DireccionInvalidaException;
 import com.bootcamp.tecnologia.model.exception.NombreMuyLargoException;
 import com.bootcamp.tecnologia.model.exception.NombreObligatorioException;
+import com.bootcamp.tecnologia.model.exception.PaginaInvalidaException;
 import com.bootcamp.tecnologia.model.exception.TecnologiaYaExisteException;
 import com.bootcamp.tecnologia.model.exception.TecnologiasRequeridasException;
 import lombok.extern.slf4j.Slf4j;
@@ -24,6 +26,8 @@ import reactor.core.publisher.Mono;
 
 import java.util.List;
 
+import static com.bootcamp.tecnologia.api.config.Constants.DIRECCION_INVALIDA_MESSAGE;
+import static com.bootcamp.tecnologia.api.config.Constants.PAGINA_INVALIDA_MESSAGE;
 import static com.bootcamp.tecnologia.api.config.Constants.PETICION_INVALIDA_MESSAGE;
 import static com.bootcamp.tecnologia.api.config.Constants.DESCRIPCION_MUY_LARGA_MESSAGE;
 import static com.bootcamp.tecnologia.api.config.Constants.DESCRIPCION_OBLIGATORIA_MESSAGE;
@@ -65,6 +69,8 @@ public class GlobalExceptionHandler implements WebExceptionHandler {
             case DescripcionMuyLargaException e -> respuesta(HttpStatus.BAD_REQUEST, DESCRIPCION_MUY_LARGA_MESSAGE);
             case TecnologiaYaExisteException e -> respuesta(HttpStatus.CONFLICT, TECNOLOGIA_YA_EXISTE_MESSAGE);
             case TecnologiasRequeridasException e -> respuesta(HttpStatus.BAD_REQUEST, TECNOLOGIAS_REQUERIDAS_MESSAGE);
+            case PaginaInvalidaException e -> respuesta(HttpStatus.BAD_REQUEST, PAGINA_INVALIDA_MESSAGE);
+            case DireccionInvalidaException e -> respuesta(HttpStatus.BAD_REQUEST, DIRECCION_INVALIDA_MESSAGE);
             case DuplicateKeyException e -> respuesta(HttpStatus.CONFLICT, TECNOLOGIA_YA_EXISTE_MESSAGE);
             case ResponseStatusException e when e.getStatusCode().is4xxClientError() ->
                     respuesta(HttpStatus.valueOf(e.getStatusCode().value()), PETICION_INVALIDA_MESSAGE);
