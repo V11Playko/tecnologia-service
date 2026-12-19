@@ -15,8 +15,11 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.test.StepVerifier;
+
+import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
@@ -133,5 +136,14 @@ class TecnologiaUseCaseTest {
                 .verify();
 
         verify(tecnologiaRepository, never()).save(any());
+    }
+
+    @Test
+    void consultarExistentes_deberiaDevolverSoloLosIdsQueExisten() {
+        when(tecnologiaRepository.findIdsExistentes(List.of(1L, 2L, 99L))).thenReturn(Flux.just(1L, 2L));
+
+        StepVerifier.create(tecnologiaUseCase.consultarExistentes(List.of(1L, 2L, 99L)))
+                .expectNext(1L, 2L)
+                .verifyComplete();
     }
 }

@@ -8,7 +8,10 @@ import com.bootcamp.tecnologia.model.exception.TecnologiaYaExisteException;
 import com.bootcamp.tecnologia.model.tecnologia.Tecnologia;
 import com.bootcamp.tecnologia.model.tecnologia.gateways.TecnologiaRepository;
 import lombok.RequiredArgsConstructor;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+
+import java.util.List;
 
 @RequiredArgsConstructor
 public class TecnologiaUseCase {
@@ -24,6 +27,10 @@ public class TecnologiaUseCase {
                         .flatMap(existe -> Boolean.TRUE.equals(existe)
                                 ? Mono.error(new TecnologiaYaExisteException())
                                 : tecnologiaRepository.save(valida)));
+    }
+
+    public Flux<Long> consultarExistentes(List<Long> ids) {
+        return tecnologiaRepository.findIdsExistentes(ids);
     }
 
     private Tecnologia validar(Tecnologia tecnologia) {

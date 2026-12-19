@@ -6,6 +6,8 @@ import com.bootcamp.tecnologia.model.exception.DescripcionObligatoriaException;
 import com.bootcamp.tecnologia.model.exception.NombreMuyLargoException;
 import com.bootcamp.tecnologia.model.exception.NombreObligatorioException;
 import com.bootcamp.tecnologia.model.exception.TecnologiaYaExisteException;
+import com.bootcamp.tecnologia.model.exception.TecnologiasRequeridasException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.annotation.Order;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
@@ -22,21 +24,23 @@ import reactor.core.publisher.Mono;
 
 import java.util.List;
 
-import static com.bootcamp.tecnologia.api.config.Constants.CUERPO_INVALIDO_MESSAGE;
+import static com.bootcamp.tecnologia.api.config.Constants.PETICION_INVALIDA_MESSAGE;
 import static com.bootcamp.tecnologia.api.config.Constants.DESCRIPCION_MUY_LARGA_MESSAGE;
 import static com.bootcamp.tecnologia.api.config.Constants.DESCRIPCION_OBLIGATORIA_MESSAGE;
 import static com.bootcamp.tecnologia.api.config.Constants.ERROR_INTERNO_MESSAGE;
 import static com.bootcamp.tecnologia.api.config.Constants.NOMBRE_MUY_LARGO_MESSAGE;
 import static com.bootcamp.tecnologia.api.config.Constants.NOMBRE_OBLIGATORIO_MESSAGE;
+import static com.bootcamp.tecnologia.api.config.Constants.TECNOLOGIAS_REQUERIDAS_MESSAGE;
 import static com.bootcamp.tecnologia.api.config.Constants.TECNOLOGIA_YA_EXISTE_MESSAGE;
 
+@Slf4j
 @Component
 @Order(-2)
 public class GlobalExceptionHandler implements WebExceptionHandler {
 
     @Override
     public Mono<Void> handle(ServerWebExchange exchange, Throwable error) {
-        ErrorResponseDto body = construir(error);
+        ErrorResponseDto body = construir(exchange, error);
         return ServerResponse.status(body.getStatus())
                 .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(body)
@@ -53,18 +57,27 @@ public class GlobalExceptionHandler implements WebExceptionHandler {
                 }));
     }
 
-    private ErrorResponseDto construir(Throwable error) {
+    private ErrorResponseDto construir(ServerWebExchange exchange, Throwable error) {
         return switch (error) {
             case NombreObligatorioException e -> respuesta(HttpStatus.BAD_REQUEST, NOMBRE_OBLIGATORIO_MESSAGE);
             case NombreMuyLargoException e -> respuesta(HttpStatus.BAD_REQUEST, NOMBRE_MUY_LARGO_MESSAGE);
             case DescripcionObligatoriaException e -> respuesta(HttpStatus.BAD_REQUEST, DESCRIPCION_OBLIGATORIA_MESSAGE);
             case DescripcionMuyLargaException e -> respuesta(HttpStatus.BAD_REQUEST, DESCRIPCION_MUY_LARGA_MESSAGE);
             case TecnologiaYaExisteException e -> respuesta(HttpStatus.CONFLICT, TECNOLOGIA_YA_EXISTE_MESSAGE);
+            case TecnologiasRequeridasException e -> respuesta(HttpStatus.BAD_REQUEST, TECNOLOGIAS_REQUERIDAS_MESSAGE);
             case DuplicateKeyException e -> respuesta(HttpStatus.CONFLICT, TECNOLOGIA_YA_EXISTE_MESSAGE);
             case ResponseStatusException e when e.getStatusCode().is4xxClientError() ->
-                    respuesta(HttpStatus.valueOf(e.getStatusCode().value()), CUERPO_INVALIDO_MESSAGE);
-            default -> respuesta(HttpStatus.INTERNAL_SERVER_ERROR, ERROR_INTERNO_MESSAGE);
+                    respuesta(HttpStatus.valueOf(e.getStatusCode().value()), PETICION_INVALIDA_MESSAGE);
+            default -> {
+                log.error("Error no controlado en {} {}", exchange.getRequest().getMethod(),
+                        exchange.getRequest().getURI().getPath(), error);
+                yield respuesta(HttpStatus.INTERNAL_SERVER_ERROR, ERROR_INTERNO_MESSAGE + ": " + detalle(error));
+            }
         };
+    }
+
+    private String detalle(Throwable error) {
+        return error.getClass().getSimpleName() + " - " + error.getMessage();
     }
 
     private ErrorResponseDto respuesta(HttpStatus status, String message) {

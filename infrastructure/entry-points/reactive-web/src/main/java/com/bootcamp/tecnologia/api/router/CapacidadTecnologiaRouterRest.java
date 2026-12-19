@@ -1,0 +1,50 @@
+package com.bootcamp.tecnologia.api.router;
+
+import com.bootcamp.tecnologia.api.dto.request.CapacidadTecnologiaRequestDto;
+import com.bootcamp.tecnologia.api.dto.response.ErrorResponseDto;
+import com.bootcamp.tecnologia.api.handler.CapacidadTecnologiaHandler;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.enums.ParameterIn;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.parameters.RequestBody;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import org.springdoc.core.annotations.RouterOperation;
+import org.springdoc.core.annotations.RouterOperations;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.reactive.function.server.RouterFunction;
+import org.springframework.web.reactive.function.server.ServerResponse;
+
+import static com.bootcamp.tecnologia.api.config.Constants.CAPACIDAD_TECNOLOGIAS_PATH;
+import static org.springframework.web.reactive.function.server.RequestPredicates.POST;
+import static org.springframework.web.reactive.function.server.RouterFunctions.route;
+
+@Configuration
+public class CapacidadTecnologiaRouterRest {
+
+    @RouterOperations({
+            @RouterOperation(
+                    path = CAPACIDAD_TECNOLOGIAS_PATH,
+                    method = RequestMethod.POST,
+                    beanClass = CapacidadTecnologiaHandler.class,
+                    beanMethod = "asociarTecnologias",
+                    operation = @Operation(
+                            operationId = "asociarTecnologias",
+                            summary = "Guardar las tecnologias de una capacidad",
+                            parameters = @Parameter(name = "idCapacidad", in = ParameterIn.PATH, required = true),
+                            requestBody = @RequestBody(required = true,
+                                    content = @Content(schema = @Schema(implementation = CapacidadTecnologiaRequestDto.class))),
+                            responses = {
+                                    @ApiResponse(responseCode = "201", description = "Vinculos guardados"),
+                                    @ApiResponse(responseCode = "400", description = "Datos invalidos",
+                                            content = @Content(schema = @Schema(implementation = ErrorResponseDto.class)))
+                            }))
+    })
+    @Bean
+    public RouterFunction<ServerResponse> capacidadTecnologiaRouterFunction(CapacidadTecnologiaHandler capacidadTecnologiaHandler) {
+        return route(POST(CAPACIDAD_TECNOLOGIAS_PATH), capacidadTecnologiaHandler::asociarTecnologias);
+    }
+}
