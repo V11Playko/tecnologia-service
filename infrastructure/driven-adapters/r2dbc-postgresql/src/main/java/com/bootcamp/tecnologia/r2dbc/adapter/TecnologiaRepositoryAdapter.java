@@ -29,4 +29,9 @@ public class TecnologiaRepositoryAdapter extends ReactiveAdapterOperations<Tecno
     public Flux<Long> findIdsExistentes(List<Long> ids) {
         return repository.findAllById(ids).map(TecnologiaEntity::getId);
     }
+
+    @Override
+    public Mono<Void> deleteSinUso(List<Long> ids) {
+        return repository.deleteSinUso(ids).then();
+    }
 }

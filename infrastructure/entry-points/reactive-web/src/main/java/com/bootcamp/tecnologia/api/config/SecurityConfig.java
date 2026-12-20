@@ -39,6 +39,7 @@ public class SecurityConfig {
                         .pathMatchers("/api/v1/auth/**", "/v3/**", "/swagger-ui/**", "/webjars/**", "/actuator/health/**").permitAll()
                         .pathMatchers(HttpMethod.POST, Constants.TECNOLOGIAS_PATH).hasRole(ADMIN)
                         .pathMatchers(HttpMethod.POST, Constants.CAPACIDAD_TECNOLOGIAS_PATH).hasRole(ADMIN)
+                        .pathMatchers(HttpMethod.DELETE, Constants.CAPACIDADES_TECNOLOGIAS_PATH).hasRole(ADMIN)
                         .pathMatchers(HttpMethod.GET, Constants.TECNOLOGIAS_EXISTENTES_PATH).hasAnyRole(ADMIN, PERSONA)
                         .pathMatchers(HttpMethod.GET, Constants.CAPACIDADES_TECNOLOGIAS_PATH, Constants.CAPACIDADES_TECNOLOGIAS_ORDENADAS_PATH)
                         .hasAnyRole(ADMIN, PERSONA)

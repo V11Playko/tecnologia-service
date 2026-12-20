@@ -8,6 +8,8 @@ import com.bootcamp.tecnologia.model.exception.DireccionInvalidaException;
 import com.bootcamp.tecnologia.model.exception.PaginaInvalidaException;
 import com.bootcamp.tecnologia.model.exception.TecnologiasRequeridasException;
 import com.bootcamp.tecnologia.model.tecnologia.Tecnologia;
+import com.bootcamp.tecnologia.model.tecnologia.gateways.TecnologiaRepository;
+import com.bootcamp.tecnologia.model.transaccion.gateways.TransaccionGateway;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -34,6 +36,12 @@ class CapacidadTecnologiaUseCaseTest {
 
     @Mock
     private CapacidadTecnologiaRepository capacidadTecnologiaRepository;
+
+    @Mock
+    private TecnologiaRepository tecnologiaRepository;
+
+    @Mock
+    private TransaccionGateway transaccionGateway;
 
     @InjectMocks
     private CapacidadTecnologiaUseCase capacidadTecnologiaUseCase;
@@ -117,5 +125,53 @@ class CapacidadTecnologiaUseCaseTest {
     void direccion_deberiaFallarConUnValorDesconocido() {
         assertEquals(Direccion.DESC, Direccion.desde("DESC"));
         assertThrows(DireccionInvalidaException.class, () -> Direccion.desde("arriba"));
+    }
+
+    private void transaccionEjecutaLoRecibido() {
+        when(transaccionGateway.ejecutar(any())).thenAnswer(invocacion -> invocacion.getArgument(0));
+    }
+
+    @Test
+    void liberar_deberiaBorrarVinculosYLasTecnologiasSinUso() {
+        transaccionEjecutaLoRecibido();
+        when(capacidadTecnologiaRepository.findIdsTecnologiaByCapacidades(List.of(1L, 2L))).thenReturn(Flux.just(10L, 11L));
+        when(capacidadTecnologiaRepository.deleteByCapacidades(List.of(1L, 2L))).thenReturn(Mono.empty());
+        when(tecnologiaRepository.deleteSinUso(List.of(10L, 11L))).thenReturn(Mono.empty());
+
+        StepVerifier.create(capacidadTecnologiaUseCase.liberar(List.of(1L, 2L))).verifyComplete();
+
+        verify(capacidadTecnologiaRepository).deleteByCapacidades(List.of(1L, 2L));
+        verify(tecnologiaRepository).deleteSinUso(List.of(10L, 11L));
+    }
+
+    @Test
+    void liberar_noDeberiaTocarTecnologias_cuandoLasCapacidadesNoTenianVinculos() {
+        transaccionEjecutaLoRecibido();
+        when(capacidadTecnologiaRepository.findIdsTecnologiaByCapacidades(List.of(1L))).thenReturn(Flux.empty());
+        when(capacidadTecnologiaRepository.deleteByCapacidades(List.of(1L))).thenReturn(Mono.empty());
+
+        StepVerifier.create(capacidadTecnologiaUseCase.liberar(List.of(1L))).verifyComplete();
+
+        verify(tecnologiaRepository, never()).deleteSinUso(any());
+    }
+
+    @Test
+    void liberar_noDeberiaHacerNada_cuandoNoHayIds() {
+        StepVerifier.create(capacidadTecnologiaUseCase.liberar(List.of())).verifyComplete();
+        StepVerifier.create(capacidadTecnologiaUseCase.liberar(null)).verifyComplete();
+
+        verify(transaccionGateway, never()).ejecutar(any());
+    }
+
+    @Test
+    void liberar_deberiaPropagarElError_cuandoFallaElBorradoDeTecnologias() {
+        transaccionEjecutaLoRecibido();
+        when(capacidadTecnologiaRepository.findIdsTecnologiaByCapacidades(List.of(1L))).thenReturn(Flux.just(10L));
+        when(capacidadTecnologiaRepository.deleteByCapacidades(List.of(1L))).thenReturn(Mono.empty());
+        when(tecnologiaRepository.deleteSinUso(List.of(10L))).thenReturn(Mono.error(new IllegalStateException("bd")));
+
+        StepVerifier.create(capacidadTecnologiaUseCase.liberar(List.of(1L)))
+                .expectError(IllegalStateException.class)
+                .verify();
     }
 }

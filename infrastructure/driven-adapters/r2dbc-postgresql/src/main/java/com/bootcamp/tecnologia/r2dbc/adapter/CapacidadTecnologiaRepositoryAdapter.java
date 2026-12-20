@@ -38,6 +38,16 @@ public class CapacidadTecnologiaRepositoryAdapter extends ReactiveAdapterOperati
     }
 
     @Override
+    public Flux<Long> findIdsTecnologiaByCapacidades(List<Long> idsCapacidad) {
+        return repository.findIdsTecnologiaByCapacidades(idsCapacidad);
+    }
+
+    @Override
+    public Mono<Void> deleteByCapacidades(List<Long> idsCapacidad) {
+        return repository.deleteByCapacidades(idsCapacidad).then();
+    }
+
+    @Override
     public Flux<TecnologiasDeCapacidad> findTecnologiasByCapacidades(List<Long> idsCapacidad) {
         return repository.findFilasByCapacidades(idsCapacidad)
                 .collectList()

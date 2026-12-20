@@ -12,4 +12,7 @@ public interface TecnologiaRepository {
     Mono<Boolean> existsByNombre(String nombre);
 
     Flux<Long> findIdsExistentes(List<Long> ids);
+
+    // Borra solo las tecnologias que ya no tiene ninguna capacidad
+    Mono<Void> deleteSinUso(List<Long> ids);
 }

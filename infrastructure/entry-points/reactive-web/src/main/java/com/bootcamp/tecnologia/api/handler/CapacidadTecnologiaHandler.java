@@ -44,6 +44,12 @@ public class CapacidadTecnologiaHandler {
                 .flatMap(respuesta -> ServerResponse.ok().bodyValue(respuesta));
     }
 
+    public Mono<ServerResponse> liberarTecnologias(ServerRequest serverRequest) {
+        return Mono.fromCallable(() -> leerIdsCapacidad(serverRequest))
+                .flatMap(capacidadTecnologiaUseCase::liberar)
+                .then(ServerResponse.noContent().build());
+    }
+
     public Mono<ServerResponse> consultarCapacidadesOrdenadasPorCantidad(ServerRequest serverRequest) {
         return Mono.fromCallable(() -> Direccion.desde(serverRequest.queryParam(DIRECTION_PARAM).orElse("asc")))
                 .flatMapMany(direccion -> capacidadTecnologiaUseCase.consultarOrdenadasPorCantidad(direccion,

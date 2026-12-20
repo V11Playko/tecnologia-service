@@ -23,6 +23,7 @@ import org.springframework.web.reactive.function.server.ServerResponse;
 import static com.bootcamp.tecnologia.api.config.Constants.CAPACIDADES_TECNOLOGIAS_ORDENADAS_PATH;
 import static com.bootcamp.tecnologia.api.config.Constants.CAPACIDADES_TECNOLOGIAS_PATH;
 import static com.bootcamp.tecnologia.api.config.Constants.CAPACIDAD_TECNOLOGIAS_PATH;
+import static org.springframework.web.reactive.function.server.RequestPredicates.DELETE;
 import static org.springframework.web.reactive.function.server.RequestPredicates.GET;
 import static org.springframework.web.reactive.function.server.RequestPredicates.POST;
 import static org.springframework.web.reactive.function.server.RouterFunctions.route;
@@ -80,12 +81,27 @@ public class CapacidadTecnologiaRouterRest {
                                             content = @Content(array = @ArraySchema(schema = @Schema(implementation = TecnologiasDeCapacidadResponseDto.class)))),
                                     @ApiResponse(responseCode = "400", description = "Parametros invalidos",
                                             content = @Content(schema = @Schema(implementation = ErrorResponseDto.class)))
+                            })),
+            @RouterOperation(
+                    path = CAPACIDADES_TECNOLOGIAS_PATH,
+                    method = RequestMethod.DELETE,
+                    beanClass = CapacidadTecnologiaHandler.class,
+                    beanMethod = "liberarTecnologias",
+                    operation = @Operation(
+                            operationId = "liberarTecnologias",
+                            summary = "Quitar las tecnologias de capacidades borradas y eliminar las que quedan sin uso",
+                            parameters = @Parameter(name = "idsCapacidad", in = ParameterIn.QUERY, description = "Ids separados por coma", example = "1,2"),
+                            responses = {
+                                    @ApiResponse(responseCode = "204", description = "Tecnologias liberadas"),
+                                    @ApiResponse(responseCode = "400", description = "Ids invalidos",
+                                            content = @Content(schema = @Schema(implementation = ErrorResponseDto.class)))
                             }))
     })
     @Bean
     public RouterFunction<ServerResponse> capacidadTecnologiaRouterFunction(CapacidadTecnologiaHandler capacidadTecnologiaHandler) {
         return route(POST(CAPACIDAD_TECNOLOGIAS_PATH), capacidadTecnologiaHandler::asociarTecnologias)
                 .andRoute(GET(CAPACIDADES_TECNOLOGIAS_ORDENADAS_PATH), capacidadTecnologiaHandler::consultarCapacidadesOrdenadasPorCantidad)
-                .andRoute(GET(CAPACIDADES_TECNOLOGIAS_PATH), capacidadTecnologiaHandler::consultarTecnologiasPorCapacidades);
+                .andRoute(GET(CAPACIDADES_TECNOLOGIAS_PATH), capacidadTecnologiaHandler::consultarTecnologiasPorCapacidades)
+                .andRoute(DELETE(CAPACIDADES_TECNOLOGIAS_PATH), capacidadTecnologiaHandler::liberarTecnologias);
     }
 }
