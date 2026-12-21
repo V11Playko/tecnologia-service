@@ -15,9 +15,7 @@ public interface CapacidadTecnologiaRepository {
 
     Flux<TecnologiasDeCapacidad> findPaginaOrdenadaPorCantidad(Direccion direccion, int page, int size);
 
-    // Ids de las tecnologias vinculadas a las capacidades pedidas
     Flux<Long> findIdsTecnologiaByCapacidades(List<Long> idsCapacidad);
 
-    // Borra los vinculos de las capacidades pedidas
     Mono<Void> deleteByCapacidades(List<Long> idsCapacidad);
 }

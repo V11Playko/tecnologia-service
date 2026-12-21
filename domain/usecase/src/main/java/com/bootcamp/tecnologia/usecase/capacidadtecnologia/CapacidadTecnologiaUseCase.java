@@ -48,7 +48,6 @@ public class CapacidadTecnologiaUseCase {
         return capacidadTecnologiaRepository.findPaginaOrdenadaPorCantidad(direccion, page, size);
     }
 
-    // HU06: quita los vinculos de las capacidades borradas y elimina las tecnologias que quedaron sin uso
     public Mono<Void> liberar(List<Long> idsCapacidad) {
         if (idsCapacidad == null || idsCapacidad.isEmpty()) {
             return Mono.empty();
